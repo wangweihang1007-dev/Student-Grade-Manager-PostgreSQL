@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>学生成绩管理系统</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>学生成绩管理系统</h1>
+        <p class="subtitle">PostgreSQL 驱动 | 现代化管理后台</p>
+    </header>
+
+    <main>
+        <!-- 操作面板区域 -->
+        <section class="control-panel">
+            <!-- 模块 1: 数据库连接 -->
+            <div class="card" id="module-1">
+                <h3><span class="icon">🔌</span> 数据库连接</h3>
+                <div class="status-box">
+                    状态: <span id="db-status">未连接</span>
+                </div>
+                <button onclick="testConnection()" class="btn-primary">连接数据库</button>
+            </div>
+
+            <!-- 模块 2: 查询学生信息区域 -->
+            <div class="card" id="module-2">
+                <h3><span class="icon">🔍</span> 查询学生</h3>
+                <div class="input-group">
+                    <input type="text" id="search-name" placeholder="姓名 (例: 张伟)">
+                    <input type="text" id="search-major" placeholder="专业 (例: CS)">
+                    <input type="text" id="search-sid" placeholder="学号 (例: 1001)">
+                </div>
+                <div class="btn-grid">
+                    <button onclick="fetchAllStudents()" class="btn-outline">查询所有</button>
+                    <button onclick="searchBy('name')" class="btn-primary">按姓名查询</button>
+                    <button onclick="searchBy('major')" class="btn-primary">按专业查询</button>
+                    <button onclick="searchBy('sid')" class="btn-primary">按学号查询</button>
+                </div>
+            </div>
+
+            <!-- 模块 3: 录入成绩 -->
+            <div class="card" id="module-3">
+                <h3><span class="icon">➕</span> 录入成绩</h3>
+                <div class="input-group">
+                    <input type="text" id="add-sid" placeholder="学号">
+                    <input type="text" id="add-cid" placeholder="课程编号">
+                    <input type="number" id="add-score" placeholder="成绩">
+                </div>
+                <button onclick="addGrade()" class="btn-success">新增成绩</button>
+            </div>
+
+            <!-- 模块 4: 修改成绩 -->
+            <div class="card" id="module-4">
+                <h3><span class="icon">📝</span> 修改成绩</h3>
+                <div class="input-group">
+                    <input type="text" id="edit-sid" placeholder="学号">
+                    <input type="text" id="edit-cid" placeholder="课程编号">
+                    <input type="number" id="edit-score" placeholder="新成绩">
+                </div>
+                <button onclick="updateGrade()" class="btn-warning">修改成绩</button>
+            </div>
+
+            <!-- 模块 5: 删除成绩 -->
+            <div class="card" id="module-5">
+                <h3><span class="icon">🗑️</span> 删除成绩</h3>
+                <div class="input-group">
+                    <input type="text" id="del-sid" placeholder="学号">
+                    <input type="text" id="del-cid" placeholder="课程编号">
+                </div>
+                <button onclick="deleteGrade()" class="btn-danger">删除成绩</button>
+            </div>
+
+            <!-- 模块 6: 多表连接查询 -->
+            <div class="card" id="module-6">
+                <h3><span class="icon">📊</span> 成绩明细</h3>
+                <p class="desc">学生+课程+成绩全表展示</p>
+                <button onclick="fetchGradeDetails()" class="btn-primary">查询明细</button>
+            </div>
+
+            <!-- 模块 7: 统计分析 -->
+            <div class="card" id="module-7">
+                <h3><span class="icon">📈</span> 统计分析</h3>
+                <div class="btn-grid">
+                    <button onclick="fetchStats('student-avg')">学生均分</button>
+                    <button onclick="fetchStats('course-avg')">课程均分</button>
+                    <button onclick="fetchStats('course-range')">高低分</button>
+                    <button onclick="fetchStats('top-students')">前 3 名</button>
+                    <button onclick="fetchAllCourses()" class="btn-outline" style="grid-column: span 2;">查询所有课程 (看编号)</button>
+                </div>
+            </div>
+
+            <!-- 模块 8: 不及格查询 -->
+            <div class="card alert-card" id="module-8">
+                <h3><span class="icon">⚠️</span> 不及格筛查</h3>
+                <p class="desc">快速定位预警学生 (<60)</p>
+                <button onclick="fetchFiltered('failed')" class="btn-danger">不及格查询</button>
+            </div>
+
+            <!-- 模块 9: 优秀学生分析 -->
+            <div class="card success-card" id="module-9">
+                <h3><span class="icon">🌟</span> 优秀生分析</h3>
+                <p class="desc">表彰优秀学生 (>=90)</p>
+                <button onclick="fetchFiltered('excellent')" class="btn-success">优秀查询</button>
+            </div>
+        </section>
+
+        <!-- 模块 10: 数据展示区域 -->
+        <section class="data-section">
+            <div class="table-header">
+                <h2>数据展示中心 <span id="data-count" class="badge">0</span></h2>
+                <button onclick="clearTable()" class="btn-text">清空表格</button>
+            </div>
+            <div class="table-container">
+                <table id="data-grid">
+                    <thead>
+                        <tr id="table-head">
+                            <!-- 由 JS 动态填充 -->
+                            <th>等待查询...</th>
+                        </tr>
+                    </thead>
+                    <tbody id="table-body">
+                        <!-- 由 JS 动态填充 -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 学生成绩管理系统 - 基于 PostgreSQL & Node.js</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
